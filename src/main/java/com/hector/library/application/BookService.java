@@ -106,6 +106,24 @@ public class BookService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
+    public List<BookResponse> findBooksByGenre(String genre) {
+        return bookRepository.findByGenre(genre)
+                .stream()
+                .map(this::mapToBookResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookResponse> findBooksByGenreInMemory(String genre) {
+        log.info("Buscando todos los libros y filtrando en memoria por el género: {}", genre);
+        return bookRepository.findAll()
+                .stream()
+                .filter(book -> book.getGenres().contains(genre))
+                .map(this::mapToBookResponse)
+                .collect(Collectors.toList());
+    }
+
     @Transactional
     public void deleteBook(String id) {
         Book book = bookRepository.findById(id)
