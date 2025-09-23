@@ -55,7 +55,7 @@ public class GenreController {
         return ResponseEntity.ok(mapToGenreResponse(updatedGenre));
     }
 
-    @GetMapping("/{name}/books-by-query")
+    /*@GetMapping("/{name}/books-by-query")
     @Operation(summary = "Buscar libros por género (consulta directa a libros)")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Libros encontrados para el género"),
@@ -67,7 +67,7 @@ public class GenreController {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(books);
-    }
+    }*/
 
     @GetMapping("/{name}/books-in-memory")
     @Operation(summary = "Buscar libros por género (filtrado en memoria)")
