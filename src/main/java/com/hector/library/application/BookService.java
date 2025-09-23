@@ -110,6 +110,8 @@ public class BookService {
     public BookResponse updateBook(String id, BookRequest request) {
         return bookRepository.findById(id)
                 .map(book -> {
+                    // Guardar el nombre del autor original
+                    String originalAuthorName = book.getAuthor();
                     // Actualizar campos
                     book.setTitle(request.getTitle());
                     book.setSynopsis(request.getSynopsis());
@@ -129,8 +131,13 @@ public class BookService {
                     }
                     book.setIsbn(request.getIsbn());
 
+                    // Guardar el libro actualizado
                     Book updatedBook = bookRepository.save(book);
                     log.info("Libro actualizado con ID: {}", id);
+
+                    // Actualizar la colección de autores si el autor ha cambiado
+                    updateAuthorOnBookUpdate(originalAuthorName, updatedBook);
+
                     return mapToBookResponse(updatedBook);
                 })
                 .orElseThrow(() -> new BookNotFoundException("No se puede actualizar. Libro no encontrado con ID: " + id));
@@ -152,6 +159,25 @@ public class BookService {
 
         authorRepository.save(author);
         log.info("Autor '{}' actualizado con el libro '{}'", author.getName(), book.getTitle());
+    }
+
+    private void updateAuthorOnBookUpdate(String originalAuthorName, Book updatedBook) {
+        String newAuthorName = updatedBook.getAuthor();
+
+        // Si el nombre del autor no ha cambiado, no se hace nada
+        if (originalAuthorName.equals(newAuthorName)) {
+            return;
+        }
+
+        // Eliminar el libro del autor original
+        authorRepository.findByName(originalAuthorName).ifPresent(author -> {
+            author.getBooks().removeIf(summary -> summary.getBookId().equals(updatedBook.getId()));
+            authorRepository.save(author);
+            log.info("Libro '{}' eliminado del autor '{}'", updatedBook.getTitle(), originalAuthorName);
+        });
+
+        // Agregar el libro al nuevo autor
+        updateAuthorWithNewBook(updatedBook);
     }
 
     private BookResponse mapToBookResponse(Book book) {
