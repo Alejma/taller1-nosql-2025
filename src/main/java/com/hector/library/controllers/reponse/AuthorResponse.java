@@ -1,6 +1,7 @@
 package com.hector.library.controllers.reponse;
 
 import com.hector.library.domain.entity.Author;
+import com.hector.library.domain.model.BookSummary;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -26,6 +27,6 @@ public class AuthorResponse {
     private String biography;
 
     @Schema(description = "Lista de resúmenes de libros escritos por el autor")
-    private List<Author.BookSummary> books;
+    private List<BookSummary> books;
 
 }

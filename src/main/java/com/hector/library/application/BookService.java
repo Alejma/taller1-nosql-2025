@@ -4,8 +4,11 @@ import com.hector.library.controllers.reponse.BookResponse;
 import com.hector.library.controllers.request.BookRequest;
 import com.hector.library.domain.entity.Author;
 import com.hector.library.domain.entity.Book;
+import com.hector.library.domain.entity.Genre;
+import com.hector.library.domain.model.BookSummary;
 import com.hector.library.domain.repository.AuthorRepository;
 import com.hector.library.domain.repository.BookRepository;
+import com.hector.library.domain.repository.GenreRepository;
 import com.hector.library.exception.BookAlreadyExistsException;
 import com.hector.library.exception.BookNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +20,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -27,6 +32,7 @@ public class BookService {
 
     private final BookRepository bookRepository;
     private final AuthorRepository authorRepository;
+    private final GenreRepository genreRepository;
     private final MongoTemplate mongoTemplate;
 
     @Transactional
@@ -60,6 +66,9 @@ public class BookService {
 
         // Crear o actualizar el autor con el libro nuevo
         updateAuthorWithNewBook(savedBook);
+
+        // Crear o actualizar géneros con el nuevo libro
+        updateGenresWithNewBook(savedBook);
 
         // Convertir a DTO y retornar
         return mapToBookResponse(savedBook);
@@ -99,10 +108,24 @@ public class BookService {
 
     @Transactional
     public void deleteBook(String id) {
-        if (!bookRepository.existsById(id)) {
-            throw new BookNotFoundException("No se puede eliminar. Libro no encontrado con ID: " + id);
-        }
-        bookRepository.deleteById(id);
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() -> new BookNotFoundException("No se puede eliminar. Libro no encontrado con ID: " + id));
+
+        // Eliminar el libro del autor
+        authorRepository.findByName(book.getAuthor()).ifPresent(author -> {
+            author.getBooks().removeIf(summary -> summary.getBookId().equals(id));
+            authorRepository.save(author);
+        });
+
+        // Eliminar el libro de los géneros
+        book.getGenres().forEach(genreName -> 
+            genreRepository.findByName(genreName).ifPresent(genre -> {
+                genre.getBooks().removeIf(summary -> summary.getBookId().equals(id));
+                genreRepository.save(genre);
+            })
+        );
+
+        bookRepository.delete(book);
         log.info("Libro eliminado con ID: {}", id);
     }
 
@@ -112,6 +135,8 @@ public class BookService {
                 .map(book -> {
                     // Guardar el nombre del autor original
                     String originalAuthorName = book.getAuthor();
+                    Set<String> originalGenres = book.getGenres();
+
                     // Actualizar campos
                     book.setTitle(request.getTitle());
                     book.setSynopsis(request.getSynopsis());
@@ -138,6 +163,9 @@ public class BookService {
                     // Actualizar la colección de autores si el autor ha cambiado
                     updateAuthorOnBookUpdate(originalAuthorName, updatedBook);
 
+                    // Actualizar la colección de géneros si los géneros han cambiado
+                    updateGenresOnBookUpdate(originalGenres, updatedBook);
+
                     return mapToBookResponse(updatedBook);
                 })
                 .orElseThrow(() -> new BookNotFoundException("No se puede actualizar. Libro no encontrado con ID: " + id));
@@ -147,11 +175,7 @@ public class BookService {
         Author author = authorRepository.findByName(book.getAuthor())
                 .orElseGet(() -> Author.builder().name(book.getAuthor()).build());
 
-        Author.BookSummary summary = Author.BookSummary.builder()
-                .bookId(book.getId())
-                .title(book.getTitle())
-                .coverImageUrl(book.getCoverImageUrl())
-                .build();
+        BookSummary summary = createBookSummary(book);
 
         // Evitar duplicados si el libro ya está en la lista
         author.getBooks().removeIf(bookSummary -> bookSummary.getBookId().equals(book.getId()));
@@ -197,6 +221,60 @@ public class BookService {
                 .ratingsCount(book.getRatingsCount())
                 .createdAt(book.getCreatedAt())
                 .updatedAt(book.getUpdatedAt())
+                .build();
+    }
+
+    private void updateGenresWithNewBook(Book book) {
+        BookSummary summary = createBookSummary(book);
+        book.getGenres().forEach(genreName -> {
+            Genre genre = genreRepository.findByName(genreName)
+                    .orElseGet(() -> Genre.builder().name(genreName).build());
+
+            genre.getBooks().removeIf(bookSummary -> bookSummary.getBookId().equals(book.getId()));
+            genre.getBooks().add(summary);
+            genreRepository.save(genre);
+            log.info("Género '{}' actualizado con el libro '{}'", genreName, book.getTitle());
+        });
+    }
+
+    private void updateGenresOnBookUpdate(Set<String> originalGenres, Book updatedBook) {
+        Set<String> newGenres = updatedBook.getGenres();
+
+        Set<String> originalGenreSet = originalGenres != null ? originalGenres : Collections.emptySet();
+        Set<String> newGenreSet = newGenres != null ? newGenres : Collections.emptySet();
+
+        // Géneros eliminados: están en el original pero no en el nuevo
+        originalGenreSet.stream()
+                .filter(genreName -> !newGenreSet.contains(genreName))
+                .forEach(genreName -> 
+                    genreRepository.findByName(genreName).ifPresent(genre -> {
+                        genre.getBooks().removeIf(summary -> summary.getBookId().equals(updatedBook.getId()));
+                        genreRepository.save(genre);
+                        log.info("Libro '{}' eliminado del género '{}'", updatedBook.getTitle(), genreName);
+                    })
+                );
+
+        // Géneros añadidos: están en el nuevo pero no en el original
+        newGenreSet.stream()
+                .filter(genreName -> !originalGenreSet.contains(genreName))
+                .forEach(genreName -> updateGenreWithBook(genreName, updatedBook));
+    }
+
+    private void updateGenreWithBook(String genreName, Book book) {
+        Genre genre = genreRepository.findByName(genreName)
+                .orElseGet(() -> Genre.builder().name(genreName).build());
+        
+        BookSummary summary = createBookSummary(book);
+        genre.getBooks().removeIf(s -> s.getBookId().equals(book.getId())); // Evitar duplicados
+        genre.getBooks().add(summary);
+        genreRepository.save(genre);
+    }
+
+    private BookSummary createBookSummary(Book book) {
+        return BookSummary.builder()
+                .bookId(book.getId())
+                .title(book.getTitle())
+                .coverImageUrl(book.getCoverImageUrl())
                 .build();
     }
 }
