@@ -13,6 +13,8 @@ import com.hector.library.exception.BookAlreadyExistsException;
 import com.hector.library.exception.BookNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -34,9 +36,11 @@ public class BookService {
     private final AuthorRepository authorRepository;
     private final GenreRepository genreRepository;
     private final MongoTemplate mongoTemplate;
+    private final CacheManager cacheManager;
 
     @Transactional
     public BookResponse createBook(BookRequest request) {
+        cacheManager.getCache("books").clear();
         // Verificar si ya existe un libro con el mismo ISBN
         if (bookRepository.existsByIsbn(request.getIsbn())) {
             throw new BookAlreadyExistsException("Ya existe un libro con el ISBN: " + request.getIsbn());
@@ -75,6 +79,7 @@ public class BookService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "books")
     public List<BookResponse> getBooks() {
         return bookRepository.findAll()
                 .stream()
@@ -83,6 +88,7 @@ public class BookService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "booksById")
     public BookResponse getBookById(String id) {
         return bookRepository.findById(id)
                 .map(this::mapToBookResponse)
@@ -90,6 +96,7 @@ public class BookService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "BooksBySearch")
     public List<BookResponse> searchBooks(String query) {
         // Búsqueda por título, autor o género
         Query searchQuery = new Query();
@@ -149,6 +156,8 @@ public class BookService {
 
     @Transactional
     public BookResponse updateBook(String id, BookRequest request) {
+        cacheManager.getCache("booksById").evict(id);
+        cacheManager.getCache("books").clear();
         return bookRepository.findById(id)
                 .map(book -> {
                     // Guardar el nombre del autor original
