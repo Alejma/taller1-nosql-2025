@@ -1,0 +1,59 @@
+package com.hector.library.controllers;
+
+import com.hector.library.application.UserService;
+import com.hector.library.controllers.reponse.BookResponse;
+import com.hector.library.controllers.reponse.UserResponse;
+import com.hector.library.controllers.request.BookRequest;
+import com.hector.library.controllers.request.UserRequest;
+import com.hector.library.domain.entity.User;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/users")
+@Tag(name = "Users", description = "API para la gestión de Users")
+@RequiredArgsConstructor
+public class UserController {
+    private final UserService userService;
+
+    @PostMapping
+
+    public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserRequest userRequest) {
+        UserResponse response = userService.createUSer(userRequest);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+/*    @GetMapping("/{id}")
+    public ResponseEntity<User> getUser(@PathVariable String id) {
+        return userService.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }*/
+
+/*    @PutMapping("/{id}")
+    public ResponseEntity<User> updateUser(@PathVariable String id, @RequestBody User user) {
+        return ResponseEntity.ok(userService.update(id, user));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable String id) {
+        userService.delete(id);
+        return ResponseEntity.noContent().build();
+    }*/
+
+    @GetMapping
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
+        return ResponseEntity.ok(userService.getUsers());
+    }
+
+//    @GetMapping("/{id}/recent-loans")
+//    public ResponseEntity<List<String>> getRecentLoans(@PathVariable String id) {
+//        return ResponseEntity.ok(userService.getRecentLoans(id));
+//    }
+}
+

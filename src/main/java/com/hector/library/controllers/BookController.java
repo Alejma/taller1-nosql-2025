@@ -85,4 +85,32 @@ public class BookController {
     public void deleteBook(@PathVariable String id) {
         bookService.deleteBook(id);
     }
+
+    @GetMapping("/available")
+    @Operation(summary = "Obtener libros disponibles")
+    @ApiResponse(responseCode = "200", description = "Lista de libros disponibles obtenida exitosamente")
+    public ResponseEntity<List<BookResponse>> getAvailableBooks() {
+        return ResponseEntity.ok(bookService.getAvailableBooks());
+    }
+
+    @GetMapping("/loaned")
+    @Operation(summary = "Obtener libros prestados")
+    @ApiResponse(responseCode = "200", description = "Lista de libros prestados obtenida exitosamente")
+    public ResponseEntity<List<BookResponse>> getLoanedBooks() {
+        return ResponseEntity.ok(bookService.getLoanedBooks());
+    }
+
+    @GetMapping("/popular")
+    @Operation(summary = "Obtener libros populares")
+    @ApiResponse(responseCode = "200", description = "Lista de libros populares obtenida exitosamente")
+    public ResponseEntity<List<BookResponse>> getPopularBooks(@RequestParam(defaultValue = "10") int limit) {
+        return ResponseEntity.ok(bookService.getPopularBooks(limit));
+    }
+
+    @GetMapping("/top-rated")
+    @Operation(summary = "Obtener libros mejor calificados")
+    @ApiResponse(responseCode = "200", description = "Lista de libros mejor calificados obtenida exitosamente")
+    public ResponseEntity<List<BookResponse>> getTopRatedBooks(@RequestParam(defaultValue = "10") int limit) {
+        return ResponseEntity.ok(bookService.getTopRatedBooks(limit));
+    }
 }

@@ -48,7 +48,6 @@ public class Book {
     private String publisher;
 
     @NotNull(message = "La fecha de publicación es obligatoria")
-    @PastOrPresent(message = "La fecha de publicación no puede ser futura")
     private LocalDate publicationDate;
 
     @Min(value = 1, message = "El número de páginas debe ser al menos 1")
@@ -56,8 +55,12 @@ public class Book {
 
     private String language;
     private String coverImageUrl;
-    private Double averageRating;
     private Integer ratingsCount;
+
+    // NUEVOS CAMPOS PARA PRÉSTAMO Y RESEÑAS
+    private boolean isLoaned;
+    private Double averageRating;
+    private int reviewCount;
     private List<Review> reviews;
 
     @CreatedDate

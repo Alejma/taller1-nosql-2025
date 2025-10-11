@@ -304,4 +304,36 @@ public class BookService {
                 .coverImageUrl(book.getCoverImageUrl())
                 .build();
     }
+
+    @Transactional(readOnly = true)
+    public List<BookResponse> getAvailableBooks() {
+        return bookRepository.findByIsLoanedFalse().stream()
+                .map(this::mapToBookResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookResponse> getLoanedBooks() {
+        return bookRepository.findByIsLoanedTrue().stream()
+                .map(this::mapToBookResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookResponse> getPopularBooks(int limit) {
+        Query query = new Query();
+        query.limit(limit);
+        query.with(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "reviewCount"));
+        List<Book> books = mongoTemplate.find(query, Book.class);
+        return books.stream().map(this::mapToBookResponse).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookResponse> getTopRatedBooks(int limit) {
+        Query query = new Query();
+        query.limit(limit);
+        query.with(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "averageRating"));
+        List<Book> books = mongoTemplate.find(query, Book.class);
+        return books.stream().map(this::mapToBookResponse).collect(Collectors.toList());
+    }
 }
