@@ -1,6 +1,7 @@
 package com.hector.library.domain.repository;
 
 import com.hector.library.domain.entity.Book;
+import com.hector.library.domain.projection.BookSnapshotProjection;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 
@@ -88,42 +89,42 @@ public interface BookRepository extends MongoRepository<Book, String> {
      * @return Lista de libros con el estado especificado
      */
     List<Book> findByStatus(Book.BookStatus status);
-    
+
     /**
      * Busca libros prestados actualmente
      * @return Lista de libros prestados
      */
     @Query("{ 'status': 'LOANED' }")
     List<Book> findLoanedBooks();
-    
+
     /**
      * Busca libros disponibles
      * @return Lista de libros disponibles
      */
     @Query("{ 'status': 'AVAILABLE' }")
     List<Book> findAvailableBooks();
-    
+
     /**
      * Busca libros en mantenimiento
      * @return Lista de libros en mantenimiento
      */
     @Query("{ 'status': 'MAINTENANCE' }")
     List<Book> findMaintenanceBooks();
-    
+
     /**
      * Busca libros perdidos
      * @return Lista de libros perdidos
      */
     @Query("{ 'status': 'LOST' }")
     List<Book> findLostBooks();
-    
+
     /**
      * Busca libros dañados
      * @return Lista de libros dañados
      */
     @Query("{ 'status': 'DAMAGED' }")
     List<Book> findDamagedBooks();
-    
+
     /**
      * Verifica si un libro está disponible para préstamo
      * @param bookId ID del libro

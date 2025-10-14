@@ -1,6 +1,7 @@
 package com.hector.library.domain.repository;
 
 import com.hector.library.domain.entity.User;
+import com.hector.library.domain.projection.UserSnapshotProjection;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -27,5 +28,5 @@ public interface UserRepository extends MongoRepository<User, String> {
     @Query("{'ultimosPrestamos': {$elemMatch: {'libroId': ?0}}}")
     List<User> findByLibroIdInUltimosPrestamos(String libroId);
 
-
+    Optional<UserSnapshotProjection> findProjectedById(String id);
 }
