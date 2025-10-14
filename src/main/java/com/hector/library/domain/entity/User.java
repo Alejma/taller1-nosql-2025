@@ -11,6 +11,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import com.hector.library.domain.entity.Favorites;
 
 @Data
 @Builder
@@ -35,21 +36,27 @@ public class User {
     // DATOS DESNORMALIZADOS PARA CONSULTAS EFICIENTES
     private List<PrestamoResumen> ultimosPrestamos;
     private LocalDateTime fechaRegistro;
-    
+
     // Estadísticas desnormalizadas del usuario
     private Integer totalPrestamos;
     private Integer prestamosActivos;
     private Integer prestamosVencidos;
     private LocalDateTime ultimoPrestamo;
-    
+
     // Resumen de actividad reciente (últimos 30 días)
     private List<ActividadReciente> actividadReciente;
-    
+
     // Géneros favoritos del usuario (basado en préstamos)
     private List<String> generosFavoritos;
-    
+
     // Autores favoritos del usuario (basado en préstamos)
     private List<String> autoresFavoritos;
+
+    // Libros favoritos desnormalizados (se mantiene en sincronía con la colección "favorites")
+    private List<Favorites.LibroFavorito> favoritos;
+
+    // Reseñas hechas por el usuario (desnormalizadas para consultas rápidas)
+    private List<ReviewSummary> reseñas;
 
     @Data
     @AllArgsConstructor
@@ -61,7 +68,7 @@ public class User {
         private LocalDateTime fechaDevolucionEsperada;
         private String estado; // ACTIVE, RETURNED, OVERDUE
     }
-    
+
     @Data
     @AllArgsConstructor
     public static class ActividadReciente {
@@ -70,5 +77,15 @@ public class User {
         private String tituloLibro;
         private LocalDateTime fechaActividad;
         private String descripcion;
+    }
+
+    @Data
+    @AllArgsConstructor
+    public static class ReviewSummary {
+        private String bookId;
+        private String bookTitle;
+        private Integer rating;
+        private String comment;
+        private LocalDateTime reviewDate;
     }
 }

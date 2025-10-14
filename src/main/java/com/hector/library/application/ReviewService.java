@@ -61,6 +61,41 @@ public class ReviewService {
                 .book(bookSnap)
                 .build();
         Review saved = reviewRepository.save(review);
+        // Añadir reseña desnormalizada en el documento Book
+        bookRepository.findById(bookId).ifPresent(book -> {
+            java.util.List<Book.Review> bookReviews = book.getReviews();
+            if (bookReviews == null) {
+                bookReviews = new java.util.ArrayList<>();
+            }
+            Book.Review r = new Book.Review();
+            r.setUserId(u.getId());
+            r.setUserName(u.getNombre());
+            r.setRating(rating);
+            r.setComment(comment);
+            r.setReviewDate(saved.getCreatedAt());
+            bookReviews.add(r);
+            book.setReviews(bookReviews);
+            bookRepository.save(book);
+        });
+
+        // Añadir resumen de reseña desnormalizado en el documento User
+        userRepository.findById(userId).ifPresent(user -> {
+            java.util.List<User.ReviewSummary> userReviews = user.getReseñas();
+            if (userReviews == null) {
+                userReviews = new java.util.ArrayList<>();
+            }
+            User.ReviewSummary s = new User.ReviewSummary(
+                    bookId,
+                    b.getTitle(),
+                    rating,
+                    comment,
+                    saved.getCreatedAt()
+            );
+            userReviews.add(s);
+            user.setReseñas(userReviews);
+            userRepository.save(user);
+        });
+
         updateBookReviewStats(bookId);
         return saved;
     }

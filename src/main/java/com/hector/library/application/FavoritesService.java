@@ -50,7 +50,19 @@ public class FavoritesService {
         );
 
         favorites.getLibros().add(favoriteBook);
-        return favoritesRepository.save(favorites);
+        Favorites saved = favoritesRepository.save(favorites);
+
+        // Mantener el campo desnormalizado en el documento User
+        user.getFavoritos(); // ensure getter available
+        List<Favorites.LibroFavorito> userFavs = user.getFavoritos();
+        if (userFavs == null) {
+            userFavs = new ArrayList<>();
+        }
+        userFavs.add(favoriteBook);
+        user.setFavoritos(userFavs);
+        userRepository.save(user);
+
+        return saved;
     }
 
     // Eliminar libro de favoritos

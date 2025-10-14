@@ -58,7 +58,23 @@ public class UserService {
                 LocalDateTime.now()
         ));
 
-        favoritesRepository.save(favorites);
+    Favorites saved = favoritesRepository.save(favorites);
+
+    // Actualizar campo desnormalizado en User
+    userRepository.findById(userId).ifPresent(user -> {
+        List<Favorites.LibroFavorito> userFavs = user.getFavoritos();
+        if (userFavs == null) {
+        userFavs = new ArrayList<>();
+        }
+        userFavs.add(new Favorites.LibroFavorito(
+            book.getId(), book.getTitle(), book.getAuthor(), LocalDateTime.now()
+        ));
+        user.setFavoritos(userFavs);
+        userRepository.save(user);
+    });
+
+    // return saved or void as per method signature
+        
     }
 
 
