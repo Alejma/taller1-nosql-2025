@@ -3,6 +3,7 @@ package com.hector.library.controllers;
 import com.hector.library.application.BookService;
 import com.hector.library.controllers.reponse.BookResponse;
 import com.hector.library.controllers.request.BookRequest;
+import com.hector.library.domain.entity.Book;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -112,5 +113,45 @@ public class BookController {
     @ApiResponse(responseCode = "200", description = "Lista de libros mejor calificados obtenida exitosamente")
     public ResponseEntity<List<BookResponse>> getTopRatedBooks(@RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(bookService.getTopRatedBooks(limit));
+    }
+    
+    @GetMapping("/status/{status}")
+    @Operation(summary = "Obtener libros por estado")
+    @ApiResponse(responseCode = "200", description = "Lista de libros por estado obtenida exitosamente")
+    public ResponseEntity<List<BookResponse>> getBooksByStatus(@PathVariable Book.BookStatus status) {
+        return ResponseEntity.ok(bookService.getBooksByStatus(status));
+    }
+    
+    @GetMapping("/maintenance")
+    @Operation(summary = "Obtener libros en mantenimiento")
+    @ApiResponse(responseCode = "200", description = "Lista de libros en mantenimiento obtenida exitosamente")
+    public ResponseEntity<List<BookResponse>> getMaintenanceBooks() {
+        return ResponseEntity.ok(bookService.getBooksByStatus(Book.BookStatus.MAINTENANCE));
+    }
+    
+    @GetMapping("/lost")
+    @Operation(summary = "Obtener libros perdidos")
+    @ApiResponse(responseCode = "200", description = "Lista de libros perdidos obtenida exitosamente")
+    public ResponseEntity<List<BookResponse>> getLostBooks() {
+        return ResponseEntity.ok(bookService.getBooksByStatus(Book.BookStatus.LOST));
+    }
+    
+    @GetMapping("/damaged")
+    @Operation(summary = "Obtener libros dañados")
+    @ApiResponse(responseCode = "200", description = "Lista de libros dañados obtenida exitosamente")
+    public ResponseEntity<List<BookResponse>> getDamagedBooks() {
+        return ResponseEntity.ok(bookService.getBooksByStatus(Book.BookStatus.DAMAGED));
+    }
+    
+    @PutMapping("/{id}/status")
+    @Operation(summary = "Cambiar estado de un libro")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Estado del libro cambiado exitosamente"),
+        @ApiResponse(responseCode = "404", description = "Libro no encontrado")
+    })
+    public ResponseEntity<BookResponse> changeBookStatus(
+            @PathVariable String id,
+            @RequestParam Book.BookStatus status) {
+        return ResponseEntity.ok(bookService.changeBookStatus(id, status));
     }
 }

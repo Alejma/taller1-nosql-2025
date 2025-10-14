@@ -60,6 +60,7 @@ public class BookService {
                 .coverImageUrl(request.getCoverImageUrl())
                 .averageRating(request.getAverageRating())
                 .ratingsCount(request.getRatingsCount())
+                .status(Book.BookStatus.AVAILABLE) // Nuevo libro siempre disponible
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
@@ -307,14 +308,21 @@ public class BookService {
 
     @Transactional(readOnly = true)
     public List<BookResponse> getAvailableBooks() {
-        return bookRepository.findByIsLoanedFalse().stream()
+        return bookRepository.findByStatus(Book.BookStatus.AVAILABLE).stream()
                 .map(this::mapToBookResponse)
                 .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public List<BookResponse> getLoanedBooks() {
-        return bookRepository.findByIsLoanedTrue().stream()
+        return bookRepository.findByStatus(Book.BookStatus.LOANED).stream()
+                .map(this::mapToBookResponse)
+                .collect(Collectors.toList());
+    }
+    
+    @Transactional(readOnly = true)
+    public List<BookResponse> getBooksByStatus(Book.BookStatus status) {
+        return bookRepository.findByStatus(status).stream()
                 .map(this::mapToBookResponse)
                 .collect(Collectors.toList());
     }
@@ -335,5 +343,25 @@ public class BookService {
         query.with(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "averageRating"));
         List<Book> books = mongoTemplate.find(query, Book.class);
         return books.stream().map(this::mapToBookResponse).collect(Collectors.toList());
+    }
+    
+    @Transactional
+    public BookResponse changeBookStatus(String bookId, Book.BookStatus newStatus) {
+        Book book = bookRepository.findById(bookId)
+                .orElseThrow(() -> new BookNotFoundException("Libro no encontrado con ID: " + bookId));
+        
+        Book.BookStatus oldStatus = book.getStatus();
+        book.setStatus(newStatus);
+        book.setUpdatedAt(LocalDateTime.now());
+        
+        // Limpiar información de préstamo si el libro ya no está prestado
+        if (newStatus != Book.BookStatus.LOANED) {
+            book.setCurrentLoanId(null);
+        }
+        
+        Book updatedBook = bookRepository.save(book);
+        log.info("Estado del libro '{}' cambiado de {} a {}", book.getTitle(), oldStatus, newStatus);
+        
+        return mapToBookResponse(updatedBook);
     }
 }

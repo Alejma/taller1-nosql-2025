@@ -1,6 +1,7 @@
 package com.hector.library.application;
 
 import com.hector.library.controllers.reponse.UserResponse;
+import com.hector.library.controllers.reponse.UserStatistics;
 import com.hector.library.controllers.request.UserRequest;
 import com.hector.library.domain.entity.Book;
 import com.hector.library.domain.entity.Favorites;
@@ -91,6 +92,67 @@ public class UserService {
                 .build();
     }
 
+    /**
+     * Obtiene los últimos préstamos de un usuario (datos desnormalizados)
+     * @param userId ID del usuario
+     * @return Lista de resúmenes de préstamos
+     */
+    public List<User.PrestamoResumen> getRecentLoans(String userId) {
+        return userRepository.findById(userId)
+                .map(User::getUltimosPrestamos)
+                .orElse(new ArrayList<>());
+    }
+    
+    /**
+     * Obtiene la actividad reciente de un usuario (datos desnormalizados)
+     * @param userId ID del usuario
+     * @return Lista de actividades recientes
+     */
+    public List<User.ActividadReciente> getUserActivity(String userId) {
+        return userRepository.findById(userId)
+                .map(User::getActividadReciente)
+                .orElse(new ArrayList<>());
+    }
+    
+    /**
+     * Obtiene las estadísticas de un usuario (datos desnormalizados)
+     * @param userId ID del usuario
+     * @return Estadísticas del usuario
+     */
+    public UserStatistics getUserStatistics(String userId) {
+        return userRepository.findById(userId)
+                .map(user -> UserStatistics.builder()
+                        .totalPrestamos(user.getTotalPrestamos())
+                        .prestamosActivos(user.getPrestamosActivos())
+                        .prestamosVencidos(user.getPrestamosVencidos())
+                        .ultimoPrestamo(user.getUltimoPrestamo())
+                        .fechaRegistro(user.getFechaRegistro())
+                        .totalActividades(user.getActividadReciente() != null ? user.getActividadReciente().size() : 0)
+                        .build())
+                .orElse(UserStatistics.builder().build());
+    }
+    
+    /**
+     * Obtiene los géneros favoritos de un usuario (datos desnormalizados)
+     * @param userId ID del usuario
+     * @return Lista de géneros favoritos
+     */
+    public List<String> getFavoriteGenres(String userId) {
+        return userRepository.findById(userId)
+                .map(User::getGenerosFavoritos)
+                .orElse(new ArrayList<>());
+    }
+    
+    /**
+     * Obtiene los autores favoritos de un usuario (datos desnormalizados)
+     * @param userId ID del usuario
+     * @return Lista de autores favoritos
+     */
+    public List<String> getFavoriteAuthors(String userId) {
+        return userRepository.findById(userId)
+                .map(User::getAutoresFavoritos)
+                .orElse(new ArrayList<>());
+    }
 
 }
 

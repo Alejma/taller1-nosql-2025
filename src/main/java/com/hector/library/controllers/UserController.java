@@ -1,9 +1,8 @@
 package com.hector.library.controllers;
 
 import com.hector.library.application.UserService;
-import com.hector.library.controllers.reponse.BookResponse;
 import com.hector.library.controllers.reponse.UserResponse;
-import com.hector.library.controllers.request.BookRequest;
+import com.hector.library.controllers.reponse.UserStatistics;
 import com.hector.library.controllers.request.UserRequest;
 import com.hector.library.domain.entity.User;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -51,9 +50,29 @@ public class UserController {
         return ResponseEntity.ok(userService.getUsers());
     }
 
-//    @GetMapping("/{id}/recent-loans")
-//    public ResponseEntity<List<String>> getRecentLoans(@PathVariable String id) {
-//        return ResponseEntity.ok(userService.getRecentLoans(id));
-//    }
+    @GetMapping("/{id}/recent-loans")
+    public ResponseEntity<List<User.PrestamoResumen>> getRecentLoans(@PathVariable String id) {
+        return ResponseEntity.ok(userService.getRecentLoans(id));
+    }
+    
+    @GetMapping("/{id}/activity")
+    public ResponseEntity<List<User.ActividadReciente>> getUserActivity(@PathVariable String id) {
+        return ResponseEntity.ok(userService.getUserActivity(id));
+    }
+    
+    @GetMapping("/{id}/statistics")
+    public ResponseEntity<UserStatistics> getUserStatistics(@PathVariable String id) {
+        return ResponseEntity.ok(userService.getUserStatistics(id));
+    }
+    
+    @GetMapping("/{id}/favorite-genres")
+    public ResponseEntity<List<String>> getFavoriteGenres(@PathVariable String id) {
+        return ResponseEntity.ok(userService.getFavoriteGenres(id));
+    }
+    
+    @GetMapping("/{id}/favorite-authors")
+    public ResponseEntity<List<String>> getFavoriteAuthors(@PathVariable String id) {
+        return ResponseEntity.ok(userService.getFavoriteAuthors(id));
+    }
 }
 
