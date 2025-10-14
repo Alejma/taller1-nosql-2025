@@ -6,7 +6,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -22,9 +25,35 @@ public class Review {
     private String comment;
     private LocalDateTime createdAt;
     // Datos denormalizados
-    private String bookTitle;
-    private String userName;
+    private UserSnapshot user;
+    private BookSnapshot book;
 
+    @Data @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class UserSnapshot {
+        private String id;
+        private String nombre;
+        private String email;
+        private List<PrestamoResumenSnapshot> ultimosPrestamos;
+        private LocalDateTime fechaRegistro;
+    }
+
+    @Data @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class PrestamoResumenSnapshot {
+        private String libroId;
+        private String tituloLibro;
+        private LocalDateTime fechaPrestamo;
+    }
+
+    @Data @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class BookSnapshot {
+        private String id;
+        private String title;
+        private String synopsis;
+        private String isbn;
+        private String author;
+        private String publisher;
+        private LocalDate publicationDate;
+    }
 
     public enum LoanStatus {
         ACTIVE, RETURNED, OVERDUE

@@ -1,6 +1,7 @@
 package com.hector.library.domain.repository;
 
 import com.hector.library.domain.entity.Book;
+import com.hector.library.domain.projection.BookSnapshotProjection;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 
@@ -86,4 +87,5 @@ public interface BookRepository extends MongoRepository<Book, String> {
     Collection<Book> findByIsLoanedFalse();
 
     Collection<Book> findByIsLoanedTrue();
+    Optional<BookSnapshotProjection> findProjectedById(String id);
 }

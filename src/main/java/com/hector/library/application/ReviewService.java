@@ -19,18 +19,46 @@ public class ReviewService {
     private final UserRepository userRepository;
 
     public Review createReview(String userId, String bookId, int rating, String comment) {
-        User user = userRepository.findById(userId)
+        User u = userRepository.findById(userId)
             .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        Book book = bookRepository.findById(bookId)
+        Book b = bookRepository.findById(bookId)
             .orElseThrow(() -> new IllegalArgumentException("Book not found"));
+
+        var prestamos = (u.getUltimosPrestamos() == null) ? java.util.List.<Review.PrestamoResumenSnapshot>of()
+                : u.getUltimosPrestamos().stream()
+                .map(p -> Review.PrestamoResumenSnapshot.builder()
+                        .libroId(p.getLibroId())
+                        .tituloLibro(p.getTituloLibro())
+                        .fechaPrestamo(p.getFechaPrestamo())
+                        .build())
+                .toList();
+
+        var userSnap = Review.UserSnapshot.builder()
+                .id(u.getId())
+                .nombre(u.getNombre())
+                .email(u.getEmail())
+                .fechaRegistro(u.getFechaRegistro())
+                .ultimosPrestamos(prestamos)
+                .build();
+
+        var bookSnap = Review.BookSnapshot.builder()
+                .id(b.getId())
+                .title(b.getTitle())
+                .synopsis(b.getSynopsis())
+                .isbn(b.getIsbn())
+                .author(b.getAuthor())
+                .publisher(b.getPublisher())
+                .publicationDate(b.getPublicationDate())
+                .build();
+
         Review review = Review.builder()
                 .bookId(bookId)
                 .userId(userId)
                 .rating(rating)
                 .comment(comment)
                 .createdAt(LocalDateTime.now())
-                .bookTitle(book.getTitle())
-                .userName(user.getNombre())
+                .user(userSnap)
+                .book(bookSnap)
                 .build();
         Review saved = reviewRepository.save(review);
         updateBookReviewStats(bookId);
