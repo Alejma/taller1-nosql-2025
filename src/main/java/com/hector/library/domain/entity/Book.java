@@ -57,8 +57,13 @@ public class Book {
     private String coverImageUrl;
     private Integer ratingsCount;
 
-    // NUEVOS CAMPOS PARA PRÉSTAMO Y RESEÑAS
-    private boolean isLoaned;
+    // ESTADO DEL LIBRO (solo una copia física)
+    private BookStatus status;
+    private String currentLoanId; // ID del préstamo activo si está prestado
+    private LocalDateTime lastLoanDate; // Fecha del último préstamo
+    private LocalDateTime lastReturnDate; // Fecha de la última devolución
+    
+    // CAMPOS PARA RESEÑAS Y CALIFICACIONES
     private Double averageRating;
     private int reviewCount;
     private List<Review> reviews;
@@ -80,5 +85,16 @@ public class Book {
         private Integer rating;
         private String comment;
         private LocalDateTime reviewDate;
+    }
+    
+    /**
+     * Estados posibles de un libro (solo una copia física)
+     */
+    public enum BookStatus {
+        AVAILABLE,    // Disponible para préstamo
+        LOANED,       // Prestado actualmente
+        MAINTENANCE,  // En mantenimiento
+        LOST,         // Perdido
+        DAMAGED       // Dañado
     }
 }

@@ -32,15 +32,43 @@ public class User {
     private String email;
 
 
+    // DATOS DESNORMALIZADOS PARA CONSULTAS EFICIENTES
     private List<PrestamoResumen> ultimosPrestamos;
     private LocalDateTime fechaRegistro;
-
+    
+    // Estadísticas desnormalizadas del usuario
+    private Integer totalPrestamos;
+    private Integer prestamosActivos;
+    private Integer prestamosVencidos;
+    private LocalDateTime ultimoPrestamo;
+    
+    // Resumen de actividad reciente (últimos 30 días)
+    private List<ActividadReciente> actividadReciente;
+    
+    // Géneros favoritos del usuario (basado en préstamos)
+    private List<String> generosFavoritos;
+    
+    // Autores favoritos del usuario (basado en préstamos)
+    private List<String> autoresFavoritos;
 
     @Data
     @AllArgsConstructor
     public static class PrestamoResumen {
         private String libroId;
         private String tituloLibro;
+        private String autorLibro;
         private LocalDateTime fechaPrestamo;
+        private LocalDateTime fechaDevolucionEsperada;
+        private String estado; // ACTIVE, RETURNED, OVERDUE
+    }
+    
+    @Data
+    @AllArgsConstructor
+    public static class ActividadReciente {
+        private String tipoActividad; // PRESTAMO, DEVOLUCION, RESENA, FAVORITO
+        private String libroId;
+        private String tituloLibro;
+        private LocalDateTime fechaActividad;
+        private String descripcion;
     }
 }
