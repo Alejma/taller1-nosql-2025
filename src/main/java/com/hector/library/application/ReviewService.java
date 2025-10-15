@@ -108,6 +108,10 @@ public class ReviewService {
         return reviewRepository.findByUserId(userId);
     }
 
+    public List<Review> findAllReviews() {
+        return reviewRepository.findAll();
+    }
+
     public Double getAverageRating(String bookId) {
         return reviewRepository.calculateAverageRating(bookId).orElse(0.0);
     }

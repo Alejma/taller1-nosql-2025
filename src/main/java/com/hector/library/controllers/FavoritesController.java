@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/favorites")
+@RequestMapping("/api/v1/favorites")
 @Tag(name = "Favorites", description = "API para la gestión de Favorites")
 @RequiredArgsConstructor
 public class FavoritesController {

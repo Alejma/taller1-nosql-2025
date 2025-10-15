@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/loans")
+@RequestMapping("/api/v1/loans")
 @Tag(name = "Loans", description = "API para la gestión de Loans")
 @RequiredArgsConstructor
 public class LoanController {
@@ -18,6 +18,11 @@ public class LoanController {
     @PostMapping
     public ResponseEntity<Loan> registerLoan(@RequestParam String userId, @RequestParam String bookId) {
         return ResponseEntity.ok(loanService.registerLoan(userId, bookId));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Loan>> getAllLoans() {
+        return ResponseEntity.ok(loanService.findAllLoans());
     }
 
     @PutMapping("/{loanId}/return")

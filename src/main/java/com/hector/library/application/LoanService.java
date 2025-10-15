@@ -89,6 +89,10 @@ public class LoanService {
     public List<Loan> findOverdueLoans() {
         return loanRepository.findOverdueLoans(LocalDateTime.now());
     }
+
+    public List<Loan> findAllLoans() {
+        return loanRepository.findAll();
+    }
     
     /**
      * Actualiza el usuario agregando un nuevo préstamo a su lista de últimos préstamos

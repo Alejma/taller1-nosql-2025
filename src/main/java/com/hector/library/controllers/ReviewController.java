@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/reviews")
+@RequestMapping("/api/v1/reviews")
 @Tag(name = "Reviews", description = "API para la gestión de Reviews")
 @RequiredArgsConstructor
 public class ReviewController {
@@ -18,6 +18,11 @@ public class ReviewController {
     @PostMapping
     public ResponseEntity<Review> createReview(@RequestParam String userId, @RequestParam String bookId, @RequestParam int rating, @RequestParam String comment) {
         return ResponseEntity.ok(reviewService.createReview(userId, bookId, rating, comment));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Review>> getAllReviews() {
+        return ResponseEntity.ok(reviewService.findAllReviews());
     }
 
     @GetMapping("/book/{bookId}")
